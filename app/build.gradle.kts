@@ -37,6 +37,11 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        // Deixa os testes com Robolectric enxergarem os recursos do app (cores, imagens...)
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 kotlin {
@@ -68,4 +73,11 @@ dependencies {
 
     // JSON (salvar e ler os gastos)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+
+    // Testes (rodam no computador, sem emulador)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
