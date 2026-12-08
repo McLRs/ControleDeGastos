@@ -27,7 +27,7 @@ que o app abre ele já vem com alguns gastos de exemplo no mês atual.
 | O quê | Versão |
 |---|---|
 | Android Studio | Narwhal 3 Feature Drop (2025.1.3) ou mais novo. |
-| JDK | 17 ou mais novo (o que já vem junto com o Android Studio serve) |
+| JDK | 17, 21 ou 25 (o que já vem junto com o Android Studio serve) |
 | Android SDK | Platform **API 36** instalada (o Android Studio oferece instalar sozinho) |
 | Celular ou emulador | Android **8.0 (API 26)** ou mais novo |
 | Internet | Só na primeira vez, pro Gradle baixar as dependências |
@@ -36,7 +36,7 @@ Versões que o projeto usa (já estão nos arquivos, não precisa instalar nada 
 
 | Ferramenta / biblioteca | Versão |
 |---|---|
-| Gradle (wrapper) | 8.13 |
+| Gradle (wrapper) | 9.1.0 |
 | Android Gradle Plugin | 8.13.2 |
 | Kotlin | 2.2.21 |
 | Compose BOM | 2025.10.01 |
@@ -51,7 +51,7 @@ não usa internet e não tem nenhum dado sensível.
 
 - Emulador **Pixel 10 Pro, Android API 37** (Android Studio > Device Manager)
 - O build também roda automaticamente no GitHub Actions a cada push
-  (aba *Actions* do repositório), então dá pra conferir que o projeto compila.
+  (aba *Actions* do repositório) com Java 17, 21 e 25, então dá pra conferir que o projeto compila.
 
 ## Como compilar e rodar
 
