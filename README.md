@@ -6,7 +6,7 @@ ver um resumo de onde o dinheiro foi parar.
 
 Esta é a **versão final** do trabalho, feita toda em **Jetpack Compose**.
 A versão da etapa Parcial (Views/XML + Intent) continua no histórico do
-repositório, na tag [`etapa-parcial`](../../tree/etapa-parcial).
+repositório, na branch [`etapa-parcial`](../../tree/etapa-parcial).
 
 ## Objetivo do app
 
