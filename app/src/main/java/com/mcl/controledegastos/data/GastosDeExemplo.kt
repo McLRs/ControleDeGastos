@@ -13,11 +13,9 @@ import java.time.LocalDate
 object GastosDeExemplo {
 
     fun criar(hoje: LocalDate = LocalDate.now()): List<Gasto> {
-        // Volta N dias, mas sem sair do mês atual (senão no dia 1 tudo cairia no mês passado)
-        fun dia(diasAtras: Long): LocalDate {
-            val data = hoje.minusDays(diasAtras)
-            return if (data.month == hoje.month) data else hoje.withDayOfMonth(1)
-        }
+        // Volta N dias sem sair do mês atual. No começo do mês o resto da divisão
+        // espalha os gastos entre o dia 1 e hoje, em vez de juntar tudo no dia 1.
+        fun dia(diasAtras: Long): LocalDate = hoje.minusDays(diasAtras % hoje.dayOfMonth)
 
         return listOf(
             Gasto("ex-1", "Almoço no restaurante", CategoriaGasto.ALIMENTACAO, 4590, dia(0), FormaPagamento.CARTAO_DEBITO),
