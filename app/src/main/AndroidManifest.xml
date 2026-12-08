@@ -9,25 +9,16 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ControleDeGastos">
 
+        <!-- O app inteiro roda nessa única Activity; as telas são trocadas pelo Navigation 3 -->
         <activity
-            android:name=".ui.list.ListaGastosActivity"
-            android:exported="true">
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <activity
-            android:name=".ui.detail.DetalheGastoActivity"
-            android:exported="false"
-            android:parentActivityName=".ui.list.ListaGastosActivity" />
-
-        <activity
-            android:name=".ui.add.NovaDespesaActivity"
-            android:exported="false"
-            android:parentActivityName=".ui.list.ListaGastosActivity"
-            android:windowSoftInputMode="adjustResize" />
 
     </application>
 
