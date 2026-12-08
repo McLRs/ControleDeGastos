@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import org.junit.Rule
 import org.junit.Test
@@ -47,7 +48,7 @@ class FluxoDoAppTest {
         esperarTexto("Descrição")
         regra.onNodeWithText("Descrição").performTextInput("Pastel da feira")
         regra.onNodeWithText("Valor (R$)").performTextInput("12,50")
-        regra.onNodeWithText("Salvar").performClick()
+        regra.onNodeWithText("Salvar").performScrollTo().performClick()
         esperarTexto("Pastel da feira")
     }
 
@@ -56,7 +57,7 @@ class FluxoDoAppTest {
         esperarTexto("Almoço no restaurante")
         regra.onNodeWithText("Novo gasto").performClick()
         esperarTexto("Salvar")
-        regra.onNodeWithText("Salvar").performClick()
+        regra.onNodeWithText("Salvar").performScrollTo().performClick()
         esperarTexto("Escreva o que foi o gasto")
     }
 

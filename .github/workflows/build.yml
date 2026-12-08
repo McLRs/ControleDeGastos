@@ -32,6 +32,10 @@ jobs:
           erros="${erros//'%'/'%25'}"
           erros="${erros//$'\n'/'%0A'}"
           echo "::error title=Erros do build::${erros}"
+          falhas=$(grep -h -A3 '<failure' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | head -30 || true)
+          falhas="${falhas//'%'/'%25'}"
+          falhas="${falhas//$'\n'/'%0A'}"
+          [ -n "$falhas" ] && echo "::error title=Testes que falharam::${falhas}" || true
 
       - uses: actions/upload-artifact@v5
         if: success()
