@@ -50,6 +50,14 @@ class FluxoDoAppTest {
         regra.onNodeWithText("Valor (R$)").performTextInput("12,50")
         regra.onNodeWithText("Salvar").performScrollTo().performClick()
         esperarTexto("Pastel da feira")
+
+        // Um segundo gasto no mesmo dia tem que aparecer no topo também
+        regra.onNodeWithText("Novo gasto", useUnmergedTree = true).performClick()
+        esperarTexto("Descrição")
+        regra.onNodeWithText("Descrição").performTextInput("Boxe")
+        regra.onNodeWithText("Valor (R$)").performTextInput("160")
+        regra.onNodeWithText("Salvar").performScrollTo().performClick()
+        esperarTexto("Boxe")
     }
 
     @Test

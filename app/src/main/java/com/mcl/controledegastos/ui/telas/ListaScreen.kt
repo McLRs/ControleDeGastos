@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -83,6 +84,7 @@ fun ListaScreen(
     val estado by viewModel.listaUiState.collectAsStateWithLifecycle()
     val aviso by viewModel.aviso.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val estadoDaLista = rememberLazyListState()
 
     // Mostra o aviso (ex.: "Gasto excluído" com Desfazer) quando o ViewModel mandar um
     LaunchedEffect(aviso) {
@@ -145,13 +147,23 @@ fun ListaScreen(
                     }
                 )
 
-                is ConteudoLista.ComGastos -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 88.dp) // espaço pro botão não cobrir o último item
-                ) {
-                    items(conteudo.gastos, key = { it.id }) { gasto ->
-                        ItemGasto(gasto = gasto, aoClicar = { aoAbrirGasto(gasto.id) })
-                        HorizontalDivider(Modifier.padding(start = 72.dp))
+                is ConteudoLista.ComGastos -> {
+                    // Quando o primeiro item muda (gasto novo, troca de mês ou de filtro),
+                    // volta pro topo. Sem isso a LazyColumn fica "presa" no item que já
+                    // estava aparecendo e o gasto novo fica escondido acima dele.
+                    val primeiroId = conteudo.gastos.first().id
+                    LaunchedEffect(primeiroId) {
+                        estadoDaLista.scrollToItem(0)
+                    }
+                    LazyColumn(
+                        state = estadoDaLista,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 88.dp) // espaço pro botão não cobrir o último item
+                    ) {
+                        items(conteudo.gastos, key = { it.id }) { gasto ->
+                            ItemGasto(gasto = gasto, aoClicar = { aoAbrirGasto(gasto.id) })
+                            HorizontalDivider(Modifier.padding(start = 72.dp))
+                        }
                     }
                 }
             }
