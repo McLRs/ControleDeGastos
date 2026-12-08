@@ -44,7 +44,7 @@ class FluxoDoAppTest {
     @Test
     fun cadastraGastoNovo() {
         esperarTexto("Almoço no restaurante")
-        regra.onNodeWithText("Novo gasto").performClick()
+        regra.onNodeWithText("Novo gasto", useUnmergedTree = true).performClick()
         esperarTexto("Descrição")
         regra.onNodeWithText("Descrição").performTextInput("Pastel da feira")
         regra.onNodeWithText("Valor (R$)").performTextInput("12,50")
@@ -55,7 +55,7 @@ class FluxoDoAppTest {
     @Test
     fun validaCamposVazios() {
         esperarTexto("Almoço no restaurante")
-        regra.onNodeWithText("Novo gasto").performClick()
+        regra.onNodeWithText("Novo gasto", useUnmergedTree = true).performClick()
         esperarTexto("Salvar")
         regra.onNodeWithText("Salvar").performScrollTo().performClick()
         esperarTexto("Escreva o que foi o gasto")
