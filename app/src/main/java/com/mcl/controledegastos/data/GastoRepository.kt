@@ -1,40 +1,69 @@
 package com.mcl.controledegastos.data
 
+import android.content.Context
 import com.mcl.controledegastos.model.Gasto
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import java.io.File
 
 /**
- * Guarda a lista de gastos enquanto o app está aberto.
+ * Lê e grava os gastos num arquivo JSON dentro do armazenamento interno do app
+ * (files/gastos.json). Não precisa de internet nem de permissão nenhuma.
  *
- * Esta etapa do projeto ainda não usa banco de dados (isso é assunto da
- * Etapa 2, com Room) — então, em vez de cada tela ter a sua própria cópia
- * da lista, este `object` (um singleton: existe uma única instância dele
- * em todo o app) guarda a lista de verdade. A tela de lista e a tela de
- * nova despesa usam o mesmo repositório, então adicionar ou remover um
- * gasto em uma tela aparece imediatamente para a outra.
- *
- * Importante: como é um `object` guardado só na memória, os dados voltam
- * a ser os do [GastoMockData] sempre que o app é reaberto do zero — não há
- * persistência em disco nesta etapa.
+ * Ler e escrever arquivo é operação de disco, que pode demorar, então tudo roda
+ * em Dispatchers.IO (fora da thread principal) usando coroutines (suspend).
  */
-object GastoRepository {
+class GastoRepository(context: Context) {
 
-    private val gastos: MutableList<Gasto> = GastoMockData.listaMock().toMutableList()
+    private val arquivo = File(context.filesDir, "gastos.json")
 
-    private var proximoId: Int = (gastos.maxOfOrNull { it.id } ?: 0) + 1
+    // Diz pro kotlinx.serialization que o arquivo guarda uma lista de Gasto
+    private val serializador = ListSerializer(Gasto.serializer())
 
-    /** Retorna uma cópia da lista atual (quem recebe não consegue alterar o original). */
-    fun listarTodos(): List<Gasto> = gastos.toList()
-
-    /** Gera um id novo e único, usado ao criar um [Gasto] na tela de nova despesa. */
-    fun proximoIdDisponivel(): Int = proximoId++
-
-    /** Adiciona um gasto novo no início da lista (fica visível no topo). */
-    fun adicionar(gasto: Gasto) {
-        gastos.add(0, gasto)
+    private val json = Json {
+        prettyPrint = true
+        ignoreUnknownKeys = true // se um dia o arquivo tiver campo a mais, não quebra
     }
 
-    /** Remove um gasto existente (comparando pelo [Gasto.id], que é único). */
-    fun remover(gasto: Gasto) {
-        gastos.removeAll { it.id == gasto.id }
+    /**
+     * Carrega os gastos salvos. Se ainda não existe arquivo (primeira vez que
+     * o app abre), cria um com os gastos de exemplo.
+     * Se o arquivo estiver corrompido, a exceção sobe pro ViewModel, que mostra a tela de erro.
+     */
+    suspend fun carregar(): List<Gasto> = withContext(Dispatchers.IO) {
+        // Pequena espera de propósito, só pra dar pra ver o indicador de carregamento
+        delay(700)
+        if (!arquivo.exists()) {
+            val exemplos = GastosDeExemplo.criar()
+            gravar(exemplos)
+            exemplos
+        } else {
+            json.decodeFromString(serializador, arquivo.readText())
+        }
+    }
+
+    suspend fun salvar(gastos: List<Gasto>) = withContext(Dispatchers.IO) {
+        gravar(gastos)
+    }
+
+    /** Apaga o que tinha e volta pros gastos de exemplo. */
+    suspend fun restaurarExemplos(): List<Gasto> = withContext(Dispatchers.IO) {
+        val exemplos = GastosDeExemplo.criar()
+        gravar(exemplos)
+        exemplos
+    }
+
+    private fun gravar(gastos: List<Gasto>) {
+        // Escreve primeiro num arquivo temporário e depois troca, assim se o app
+        // fechar no meio da gravação o arquivo principal não fica pela metade
+        val temporario = File(arquivo.parentFile, "gastos.json.tmp")
+        temporario.writeText(json.encodeToString(serializador, gastos))
+        if (!temporario.renameTo(arquivo)) {
+            arquivo.writeText(temporario.readText())
+            temporario.delete()
+        }
     }
 }
